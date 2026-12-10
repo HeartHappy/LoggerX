@@ -21,7 +21,6 @@ dependencyResolutionManagement {
         mavenCentral()
     }
 }
-enableFeaturePreview('VERSION_CATALOGS')
 rootProject.name = "LoggerX"
 include ':app'
 include ':logs'
