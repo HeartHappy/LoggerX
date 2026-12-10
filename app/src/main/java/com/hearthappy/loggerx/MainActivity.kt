@@ -8,6 +8,7 @@ import android.widget.Toast
 import androidx.recyclerview.widget.DividerItemDecoration
 import com.hearthappy.basic.AbsBaseActivity
 import com.hearthappy.loggerx.app.R
+import com.hearthappy.loggerx.app.BuildConfig
 import com.hearthappy.loggerx.app.databinding.ActivityMainBinding
 import com.hearthappy.loggerx.preview.PreviewLogActivity
 import com.tencent.bugly.crashreport.CrashReport
@@ -43,9 +44,10 @@ class MainActivity: AbsBaseActivity<ActivityMainBinding>() {
 
         val dbFileSize = LoggerX.getDbFileSize()
         LoggerX.COMMON.i("onCreate: $dbFileSize")
-        if (intent.getBooleanExtra("native_crash", false)) {
+        if (BuildConfig.DEBUG && intent.getBooleanExtra("native_crash", false)) {
             handler.post { DemoNativeCrash.crash() }
         }
+        if (BuildConfig.DEBUG && intent.getBooleanExtra("java_crash", false)) testJavaCrash()
     }
 
     override fun ActivityMainBinding.initListener() {

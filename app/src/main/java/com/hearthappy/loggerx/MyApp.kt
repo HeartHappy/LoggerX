@@ -7,9 +7,7 @@ import com.hearthappy.loggerx.catcher.CrashSource
 import com.hearthappy.loggerx.core.CatchConfig
 import com.hearthappy.loggerx.core.OutputConfig
 import com.hearthappy.loggerx.interceptor.LogInterceptorAdapter
-import com.hearthappy.loggerx.model.CrashUploadRequest
 import com.tencent.bugly.crashreport.CrashReport
-import kotlinx.coroutines.delay
 
 class MyApp: Application() {
 
@@ -49,22 +47,15 @@ class MyApp: Application() {
 //        }
 
 
+        val crashClient = CrashUploadClient(this)
         LoggerX.setListener(
-            setCrashListener = { request -> uploadCatchReport(request) },
+            setCrashListener = crashClient::upload,
             setLoggerXListener = { entry ->
                 Log.d(TAG, "LoggerX inserted: scope=${entry.scope}, id=${entry.id}, level=${entry.level}, tag=${entry.tag}, message=${entry.message}")
             }
         )
 //        CrashReport.initCrashReport(this@MyApp, "e564c7798c", false, userStrategy)
         LoggerX.installNativeCrashCapture()
-    }
-
-    // setCrashListener 处理未上传 CATCH；setLoggerXListener 可选，用于监听每条成功入库日志。
-    private suspend fun uploadCatchReport(request: CrashUploadRequest): Boolean {
-        // TODO: 把 request.reportFile 上传到本项目接口。服务端按 request.eventId 去重。
-        delay(2000)
-        Log.i(TAG, "upload catch report: eventId=${request.eventId}, file=${request.reportFile.absolutePath}")
-        return true
     }
 
     companion object {
