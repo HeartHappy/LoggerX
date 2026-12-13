@@ -71,7 +71,7 @@ dependencies {
     androidTestImplementation(libs.androidx.espresso.core.v340)
     androidTestImplementation("androidx.test.espresso:espresso-contrib:3.4.0")
 
-    implementation libs.android.basic.ktx
+    implementation(libs.android.basic.ktx) { exclude group: 'androidx.appcompat', module: 'appcompat' }
     implementation libs.glide
     implementation project(':logs')
     implementation("com.tencent.bugly:crashreport:4.1.9.3")

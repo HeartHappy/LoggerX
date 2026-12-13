@@ -5,6 +5,14 @@ plugins {
     id 'signing'
 }
 
+// 发布凭据存放在根 local.properties（不入库），signing 插件通过 project property 解析
+def localProps = new Properties()
+def localFile = rootProject.file('local.properties')
+if (localFile.exists()) localFile.withInputStream { localProps.load(it) }
+['sonatypeUsername', 'sonatypePassword', 'signing.keyId', 'signing.password', 'signing.secretKeyRingFile'].each { k ->
+    if (localProps.containsKey(k)) ext.set(k, localProps.getProperty(k))
+}
+def canSign = ['signing.keyId', 'signing.password', 'signing.secretKeyRingFile'].every { localProps.containsKey(it) }
 
 group("com.hearthappy")
 version(loggerxVersion)
@@ -83,9 +91,13 @@ afterEvaluate {
             }
         }
     }
-    signing {
-        //gpg签名认证
-        sign(publishing.publications.release)
+    if (canSign) {
+        signing {
+            //gpg签名认证
+            sign(publishing.publications.release)
+        }
+    } else {
+        logger.lifecycle('未配置签名凭据（local.properties），跳过 signing')
     }
     // 设置 zipRepo 任务依赖于发布任务
     tasks.named('zipRepo') { dependsOn(publishReleasePublicationToMavenRepository) }
@@ -150,7 +162,7 @@ dependencies {
     androidTestImplementation(libs.androidx.espresso.core.v340)
     implementation libs.androidx.appcompat
     implementation libs.androidx.constraintlayout
-    implementation libs.androidx.activity
+    implementation libs.androidx.activity.ktx
     implementation libs.androidx.fragment.ktx
     implementation libs.androidx.viewpager2
     implementation libs.lifecycle.runtime.ktx
@@ -160,6 +172,6 @@ dependencies {
     //作为依赖，需要打包到项目中去，使用api声明，告诉主工程，需要下载api的库，否则，该model的库都不会打包进项目中去
     api libs.google.flexbox
     api libs.androidx.swiperefreshlayout
-    api(libs.android.basic.ktx)
+    api(libs.android.basic.ktx) { exclude group: 'androidx.appcompat', module: 'appcompat' }
     api libs.disklrucache
 }

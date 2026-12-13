@@ -11,9 +11,7 @@ import android.widget.Toast
 import androidx.core.view.isVisible
 import androidx.fragment.app.activityViewModels
 import androidx.fragment.app.viewModels
-import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
-import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.tabs.TabLayoutMediator
@@ -109,33 +107,29 @@ class PreviewLogFragment: AbsBaseFragment<FragmentLoggerxPreviewBinding>() {
     }
 
     override fun FragmentLoggerxPreviewBinding.initViewModelListener() {
-        lifecycleScope.launch {
-            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
-                launch {
-                    viewModel.logUiState.collect { state ->
-                        swipeRefreshLayout.isRefreshing = false
-                        btnFilter.isEnabled = !state.loading
-                        logAdapter.submitLogs(state.logs)
-                    }
+        viewLifecycleOwner.lifecycleScope.launch {
+            launch {
+                viewModel.logUiState.collect { state ->
+                    swipeRefreshLayout.isRefreshing = false
+                    btnFilter.isEnabled = !state.loading
+                    logAdapter.submitLogs(state.logs)
                 }
-                launch {
-                    viewModel.toastEvent.collect {
-                        Toast.makeText(requireContext(), it, Toast.LENGTH_SHORT).show()
-                    }
+            }
+            launch {
+                viewModel.toastEvent.collect {
+                    Toast.makeText(requireContext(), it, Toast.LENGTH_SHORT).show()
                 }
-                if (LoggerX.getOutputters().getOrNull(outPutterIndex)?.scope?.getTag() == LoggerX.CATCH.getTag()) {
-                    launch {
-                        CrashUploadDispatcher.uploadedIds.collect { viewModel.markCatchUploaded(it) }
-                    }
+            }
+            if (LoggerX.getOutputters().getOrNull(outPutterIndex)?.scope?.getTag() == LoggerX.CATCH.getTag()) {
+                launch {
+                    CrashUploadDispatcher.uploadedIds.collect { viewModel.markCatchUploaded(it) }
                 }
             }
         }
-        lifecycleScope.launch {
-            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
-                streamlineStateViewModel.logShowState.collect { state ->
-                    logAdapter.isSimplified = state
-                    logAdapter.notifyItemRangeChanged(0, logAdapter.itemCount)
-                }
+        viewLifecycleOwner.lifecycleScope.launch {
+            streamlineStateViewModel.logShowState.collect { state ->
+                logAdapter.isSimplified = state
+                logAdapter.notifyItemRangeChanged(0, logAdapter.itemCount)
             }
         }
     }
@@ -278,9 +272,11 @@ class PreviewLogFragment: AbsBaseFragment<FragmentLoggerxPreviewBinding>() {
                     TabLayoutMediator(vb.tabLayout, vb.viewPager, true, false) { tab, position ->
                         tab.text = categories[position].title
                     }.attach()
-                } else if (pagerAdapter != null && distinctValues.isNotEmpty()) { // 数据加载完成后，更新 adapter 中的数据
-                    pagerAdapter.updateItems(itemsMap) // 同步选中状态
-                    pagerAdapter.updateSelection(viewModel.draftState.value)
+                } else if (distinctValues.isNotEmpty()) { // 数据加载完成后，更新 adapter 中的数据
+                    pagerAdapter?.let { adapter ->
+                        adapter.updateItems(itemsMap) // 同步选中状态
+                        adapter.updateSelection(viewModel.draftState.value)
+                    }
                 }
             }
         }
