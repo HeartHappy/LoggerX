@@ -7,16 +7,15 @@ import android.util.Log
 import android.widget.Toast
 import androidx.recyclerview.widget.DividerItemDecoration
 import com.hearthappy.basic.AbsBaseActivity
-import com.hearthappy.loggerx.app.R
 import com.hearthappy.loggerx.app.BuildConfig
+import com.hearthappy.loggerx.app.R
 import com.hearthappy.loggerx.app.databinding.ActivityMainBinding
 import com.hearthappy.loggerx.preview.PreviewLogActivity
-import com.tencent.bugly.crashreport.CrashReport
 import org.json.JSONObject
 import java.io.File
 import java.io.FileOutputStream
 
-class MainActivity: AbsBaseActivity<ActivityMainBinding>() {
+class MainActivity : AbsBaseActivity<ActivityMainBinding>() {
     private val handler = Handler(Looper.getMainLooper())
     private var logCount = 0
 
@@ -35,8 +34,7 @@ class MainActivity: AbsBaseActivity<ActivityMainBinding>() {
         add(OptionsItem("归档 CATCH 日志", 9))
         add(OptionsItem("触发主线程 Java 崩溃", 10))
         add(OptionsItem("触发后台线程 Java 崩溃", 11))
-        add(OptionsItem("触发 Bugly Native 崩溃", 12))
-        add(OptionsItem("触发 Native 空指针崩溃", 13))
+        add(OptionsItem("触发 Native 空指针崩溃", 12))
     }
 
     override fun ActivityMainBinding.initData() { // 启动循环插入日志
@@ -65,15 +63,14 @@ class MainActivity: AbsBaseActivity<ActivityMainBinding>() {
                 9 -> recoverCrashLogs()
                 10 -> testJavaCrash()
                 11 -> testBackgroundCrash()
-                12 -> testNativeCrash()
-                13 -> testOwnNativeCrash()
+                12 -> testOwnNativeCrash()
             }
         }
     }
 
     override fun ActivityMainBinding.initView() {
         rvOptionsList.adapter = optionsAdapter
-        rvOptionsList.addItemDecoration(DividerItemDecoration(this@MainActivity,DividerItemDecoration.VERTICAL))
+        rvOptionsList.addItemDecoration(DividerItemDecoration(this@MainActivity, DividerItemDecoration.VERTICAL))
         optionsAdapter.initData(items)
     }
 
@@ -163,22 +160,15 @@ class MainActivity: AbsBaseActivity<ActivityMainBinding>() {
         }, "loggerx-crash-worker").start()
     }
 
-    fun testNativeCrash() {
-        LoggerX.COMMON.i("即将通过 Bugly 触发 Native 崩溃")
-        LoggerX.traceNativeCall {
-            CrashReport.testNativeCrash()
-        }
-    }
 
     fun testOwnNativeCrash() {
         LoggerX.COMMON.i("即将触发 Native 空指针崩溃")
-        handler.postDelayed({ DemoNativeCrash.crash() }, 300)
+        LoggerX.traceNativeCall { DemoNativeCrash.crash() }
     }
 
     fun recordException() {
         val throwable = IllegalStateException("LoggerX demo caught exception")
         LoggerX.recordException(throwable, "Demo 主动记录的非致命异常")
-        CrashReport.postCatchedException(throwable)
         Toast.makeText(this, "已写入 CATCH", Toast.LENGTH_SHORT).show()
     }
 
@@ -187,7 +177,7 @@ class MainActivity: AbsBaseActivity<ActivityMainBinding>() {
         Toast.makeText(this, "本次归档 $count 条 CATCH 日志", Toast.LENGTH_SHORT).show()
     }
 
-    private fun copyResourceToTempFile(resId: Int, fileName: String): File {
+    private fun copyResourceToTempFile(resId : Int, fileName : String) : File {
         val target = File(externalCacheDir, fileName)
         if (target.exists()) return target
         resources.openRawResource(resId).use { input ->
@@ -204,7 +194,7 @@ class MainActivity: AbsBaseActivity<ActivityMainBinding>() {
         handler.removeCallbacks(logRunnable)
     }
 
-    private val logRunnable = object: Runnable {
+    private val logRunnable = object : Runnable {
         override fun run() {
             val message = "测试日志消息 $logCount - ${System.currentTimeMillis()}"
             LoggerX.COMMON.i("testMethod:$message")
