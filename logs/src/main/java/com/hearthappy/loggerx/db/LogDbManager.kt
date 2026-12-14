@@ -548,9 +548,10 @@ internal object LogDbManager {
             }
 
             // If we found an oldest date, delete all records from that date
-            if (globalOldestDate != null) {
+            val oldestDate = globalOldestDate
+            if (oldestDate != null) {
                 tables.forEach { tableName ->
-                    deleteLogsByDate(tableName, globalOldestDate)
+                    deleteLogsByDate(tableName, oldestDate)
                 } // Update free space
                 freeSpaceMb = dir.usableSpace.toDouble() / (1024.0 * 1024.0)
             } else { // No more logs to delete
