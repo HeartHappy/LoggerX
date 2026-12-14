@@ -1,5 +1,6 @@
 package com.hearthappy.loggerx.preview
 
+import com.hearthappy.loggerx.LoggerX
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -21,13 +22,13 @@ class FilterQueryHelperTest {
     fun `matches should support combined conditions`() {
         val state = FilterState(time = setOf("2026-04-14"), level = setOf("DEBUG", "INFO"), tag = setOf("MainActivity"), method = setOf("outLogAndFile"))
         val hit = mapOf<String, Any>(
-            "time" to "2026-04-14 09:26:59",
-            "level" to "DEBUG",
-            "tag" to "MainActivity",
-            "method" to "outLogAndFile\$lambda\$1(70)"
+            LoggerX.COLUMN_TIME to "2026-04-14 09:26:59",
+            LoggerX.COLUMN_LEVEL to "DEBUG",
+            LoggerX.COLUMN_TAG to "MainActivity",
+            LoggerX.COLUMN_METHOD to "outLogAndFile\$lambda\$1(70)"
         )
         val miss = hit.toMutableMap().apply {
-            put("level", "ERROR")
+            put(LoggerX.COLUMN_LEVEL, "ERROR")
         }
         assertTrue(FilterQueryHelper.matches(hit, state))
         assertFalse(FilterQueryHelper.matches(miss, state))

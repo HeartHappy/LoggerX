@@ -57,7 +57,11 @@ afterEvaluate {
                 }
                 pom {
                     name = 'LoggerX'
-                    description = '1、新增分页查询 \n2、上拉加载更多'
+                    description = '1、日志架构优化：新增CATCH左右域，处理崩溃日志 \n' +
+                            '2、写入日志时格式化json、xml \n' +
+                            '3、修复默认启用catch崩溃捕获并入库的问题\n ' +
+                            '4、降低使用方兼容门槛'
+
                     url = 'https://github.com/HeartHappy/LoggerX'
 
                     licenses {

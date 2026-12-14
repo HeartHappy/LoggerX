@@ -7,7 +7,6 @@ import android.util.Log
 import android.widget.Toast
 import androidx.recyclerview.widget.DividerItemDecoration
 import com.hearthappy.basic.AbsBaseActivity
-import com.hearthappy.loggerx.app.BuildConfig
 import com.hearthappy.loggerx.app.R
 import com.hearthappy.loggerx.app.databinding.ActivityMainBinding
 import com.hearthappy.loggerx.preview.PreviewLogActivity
